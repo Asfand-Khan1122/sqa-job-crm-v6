@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQA Job CRM v7 — Separate Tabs + LinkedIn Feed + Screenshots</title>
+  <style>
+    :root[data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --thead: #e2e8f0;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+    :root[data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #263349;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --thead: #0b1120;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; transition: background .2s, color .2s; }
+    .container { max-width: 1480px; margin: auto; }
+    header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 22px; color: var(--primary); }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .right-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .theme-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; cursor: pointer; box-shadow: var(--shadow); }
+    input, select { padding: 8px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 13px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .tab { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-weight: 600; font-size: 13px; box-shadow: var(--shadow); }
+    .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .quick-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; background: var(--surface); border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; align-items: center; }
+    .quick-bar span { font-size: 12px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; box-shadow: var(--shadow); }
+    .card .n { font-size: 22px; font-weight: 700; color: var(--primary); }
+    .card .t { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); }
+    table { width: 100%; border-collapse: collapse; min-width: 1220px; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; vertical-align: top; }
+    th { background: var(--thead); font-weight: 700; position: sticky; top: 0; }
+    tr:hover { background: var(--surface-alt); }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+    .b-feed { background: #fce7f3; color: #be185d; }
+    .b-li { background: #e0e7ff; color: #4338ca; }
+    .b-rozee { background: #dbeafe; color: #1d4ed8; }
+    .b-indeed { background: #fef3c7; color: #b45309; }
+    .b-rem { background: #ccfbf1; color: #0f766e; }
+    .btn { display: inline-block; padding: 5px 9px; border-radius: 6px; text-decoration: none; font-size: 11.5px; font-weight: 600; margin: 0 4px 4px 0; border: none; cursor: pointer; }
+    .btn-post { background: #2563eb; color: #fff; }
+    .btn-apply { background: #059669; color: #fff; }
+    .btn-li { background: #0a66c2; color: #fff; }
+    .btn-ss { background: #7c3aed; color: #fff; }
+    .btn-copy { background: #475569; color: #fff; padding: 3px 7px; font-size: 10.5px; margin-left: 4px; }
+    .muted { color: var(--muted); font-size: 11.5px; }
+    .ss-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 999; align-items: center; justify-content: center; padding: 20px; }
+    .ss-modal.open { display: flex; }
+    .ss-modal img { max-width: 92vw; max-height: 85vh; border-radius: 10px; border: 2px solid #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>SQA Job CRM v7 — Own Tabs + Feed + Screenshots</h1>
+        <div class="sub">LinkedIn Jobs • LinkedIn Feed (HR Posts) • Rozee.pk • Indeed • Worldwide Remote</div>
+      </div>
+      <div class="right-tools">
+        <input type="text" id="search" placeholder="Search role, company, email..." />
+        <select id="statusFilter">
+          <option value="ALL">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Applied">Applied</option>
+          <option value="Done">Done</option>
+        </select>
+        <select id="sortOrder">
+          <option value="desc">Newest Post Date First</option>
+          <option value="asc">Oldest Post Date First</option>
+        </select>
+        <button class="theme-btn" id="themeToggle">Night Mode</button>
+      </div>
+    </header>
+
+    <div class="quick-bar">
+      <span>Live LinkedIn Feed (Lahore SQA):</span>
+      <a class="btn btn-li" target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/content/?keywords=%22Lahore%22%20%28%22SQA%22%20OR%20%22QA%20Engineer%22%29%20%28%22gmail.com%22%20OR%20%22send%20cv%22%29&sortBy=%22date_posted%22">1. Email / Gmail Posts</a>
+      <a class="btn btn-apply" target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/content/?keywords=%22Lahore%22%20%28%22SQA%22%20OR%20%22QA%22%29%20%28%22apply%22%20OR%20%22form%22%29&sortBy=%22date_posted%22">2. Form / Link Posts</a>
+      <a class="btn btn-ss" target="_blank" rel="noopener" href="https://www.linkedin.com/search/results/content/?keywords=%22Lahore%22%20%28%22SQA%22%20OR%20%22QA%20Engineer%22%29%20%28%22DM%22%20OR%20%22inbox%22%29&sortBy=%22date_posted%22">3. DM Only Posts</a>
+    </div>
+
+    <div class="tabs" id="bucketTabs">
+      <button class="tab active" data-bucket="ALL">All Platforms</button>
+      <button class="tab" data-bucket="LinkedIn Feed">LinkedIn Feed</button>
+      <button class="tab" data-bucket="LinkedIn Jobs">LinkedIn Jobs</button>
+      <button class="tab" data-bucket="Rozee.pk">Rozee.pk</button>
+      <button class="tab" data-bucket="Indeed">Indeed</button>
+      <button class="tab" data-bucket="Worldwide Remote">Worldwide Remote</button>
+    </div>
+
+    <div class="tabs" id="portionTabs">
+      <button class="tab active" data-portion="ALL">All Action Types</button>
+      <button class="tab" data-portion="Email Leads">1. Email Leads</button>
+      <button class="tab" data-portion="Form / Portal Apply">2. Form / Portal Apply</button>
+      <button class="tab" data-portion="Post Only / DM">3. Post Only / DM</button>
+    </div>
+
+    <div class="stats">
+      <div class="card"><div class="n" id="cTotal">0</div><div class="t">Total Clean SQA</div></div>
+      <div class="card"><div class="n" id="cFeed">0</div><div class="t">LinkedIn Feed</div></div>
+      <div class="card"><div class="n" id="cLiJobs">0</div><div class="t">LinkedIn Jobs</div></div>
+      <div class="card"><div class="n" id="cRozee">0</div><div class="t">Rozee.pk</div></div>
+      <div class="card"><div class="n" id="cIndeed">0</div><div class="t">Indeed</div></div>
+      <div class="card"><div class="n" id="cRemote">0</div><div class="t">Worldwide Remote</div></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Platform Tab</th>
+            <th>SQA Role & Track</th>
+            <th>Company / Location</th>
+            <th>Email</th>
+            <th>Post Date</th>
+            <th>Poster / Profile</th>
+            <th>SS / Links / Ref</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr><td colspan="8">Loading data/jobs.json...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="ss-modal" id="ssModal" onclick="this.classList.remove('open')">
+    <img id="ssImg" src="" alt="Post Screenshot" />
+  </div>
+
+  <script>
+    const STATUS_KEY = "sqa_crm_job_statuses_v1";
+    let allJobs = [];
+    let activeBucket = "ALL";
+    let activePortion = "ALL";
+
+    function getStatuses() {
+      try { return JSON.parse(localStorage.getItem(STATUS_KEY) || "{}"); }
+      catch { return {}; }
+    }
+    function getJobStatus(job) {
+      return getStatuses()[job.id] || job.status || "Pending";
+    }
+    function setJobStatus(id, status) {
+      const map = getStatuses();
+      map[id] = status;
+      localStorage.setItem(STATUS_KEY, JSON.stringify(map));
+      render();
+    }
+    function copyText(v) { navigator.clipboard.writeText(v); }
+    function openSS(src) {
+      document.getElementById("ssImg").src = src;
+      document.getElementById("ssModal").classList.add("open");
+    }
+    function bucketClass(b) {
+      if (b === "LinkedIn Feed") return "badge b-feed";
+      if (b === "LinkedIn Jobs") return "badge b-li";
+      if (b === "Rozee.pk") return "badge b-rozee";
+      if (b === "Indeed") return "badge b-indeed";
+      return "badge b-rem";
+    }
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const html = document.documentElement;
+      const isLight = html.getAttribute("data-theme") === "light";
+      html.setAttribute("data-theme", isLight ? "dark" : "light");
+      document.getElementById("themeToggle").textContent = isLight ? "Day Mode" : "Night Mode";
+    });
+
+    async function loadData() {
+      try {
+        const res = await fetch("data/jobs.json?t=" + Date.now());
+        allJobs = await res.json();
+        document.getElementById("cTotal").textContent = allJobs.length;
+        document.getElementById("cFeed").textContent = allJobs.filter(j => j.bucket === "LinkedIn Feed").length;
+        document.getElementById("cLiJobs").textContent = allJobs.filter(j => j.bucket === "LinkedIn Jobs").length;
+        document.getElementById("cRozee").textContent = allJobs.filter(j => j.bucket === "Rozee.pk").length;
+        document.getElementById("cIndeed").textContent = allJobs.filter(j => j.bucket === "Indeed").length;
+        document.getElementById("cRemote").textContent = allJobs.filter(j => j.bucket === "Worldwide Remote").length;
+        render();
+      } catch (e) {
+        document.getElementById("rows").innerHTML = '<tr><td colspan="8">Open via Live Server or python -m http.server 8000.</td></tr>';
+      }
+    }
+
+    function render() {
+      const q = document.getElementById("search").value.toLowerCase();
+      const order = document.getElementById("sortOrder").value;
+      const stFilter = document.getElementById("statusFilter").value;
+      let list = allJobs.filter(j => {
+        const st = getJobStatus(j);
+        const hay = `${j.role} ${j.company} ${j.email} ${j.location} ${j.sqa_track} ${j.reference} ${j.hr_name || ""}`.toLowerCase();
+        return hay.includes(q)
+          && (activeBucket === "ALL" || j.bucket === activeBucket)
+          && (activePortion === "ALL" || j.portion === activePortion)
+          && (stFilter === "ALL" || st === stFilter);
+      });
+      list.sort((a, b) => order === "desc"
+        ? String(b.post_date || "").localeCompare(String(a.post_date || ""))
+        : String(a.post_date || "").localeCompare(String(b.post_date || "")));
+
+      const tbody = document.getElementById("rows");
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="8">No jobs in this tab yet. Run scraper or click the live LinkedIn Feed buttons above.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(j => {
+        const st = getJobStatus(j);
+        return `
+        <tr>
+          <td>
+            <select onchange="setJobStatus('${j.id}', this.value)" style="font-weight:700;">
+              <option value="Pending" ${st === "Pending" ? "selected" : ""}>Pending</option>
+              <option value="Applied" ${st === "Applied" ? "selected" : ""}>Applied</option>
+              <option value="Done" ${st === "Done" ? "selected" : ""}>Done</option>
+            </select>
+          </td>
+          <td>
+            <span class="${bucketClass(j.bucket)}">${j.bucket}</span><br>
+            <span class="muted">${j.portion}</span>
+          </td>
+          <td><strong>${j.role}</strong><br><span class="muted">${j.sqa_track || "SQA"}</span></td>
+          <td><strong>${j.company}</strong><br><span class="muted">${j.location}</span></td>
+          <td>
+            ${j.email && j.email !== "N/A"
+              ? `<a href="mailto:${j.email}" style="color:var(--primary);font-weight:600;">${j.email}</a>
+                 <button class="btn btn-copy" onclick="copyText('${j.email}')">Copy</button>`
+              : '<span class="muted">N/A</span>'}
+          </td>
+          <td><strong>${j.post_date}</strong></td>
+          <td>
+            <strong>${j.hr_name || "Not Mentioned"}</strong>
+            ${j.hr_linkedin
+              ? `<br><a class="btn btn-li" href="${j.hr_linkedin}" target="_blank" rel="noopener">Poster Profile</a>`
+              : `<br><span class="muted">Profile N/A</span>`}
+          </td>
+          <td>
+            <div class="muted" style="margin-bottom:4px;">Ref: ${j.reference}</div>
+            <a class="btn btn-post" href="${j.post_link}" target="_blank" rel="noopener">Post Link</a>
+            ${j.form_link
+              ? `<a class="btn btn-apply" href="${j.form_link}" target="_blank" rel="noopener">Open Form</a>`
+              : (j.apply_link && j.apply_link !== j.post_link
+                  ? `<a class="btn btn-apply" href="${j.apply_link}" target="_blank" rel="noopener">Portal Apply</a>`
+                  : "")}
+            ${j.screenshot
+              ? `<button class="btn btn-ss" onclick="openSS('${j.screenshot}')">View SS</button>`
+              : ""}
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    document.querySelectorAll("#bucketTabs .tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#bucketTabs .tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeBucket = btn.dataset.bucket;
+        render();
+      });
+    });
+
+    document.querySelectorAll("#portionTabs .tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#portionTabs .tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePortion = btn.dataset.portion;
+        render();
+      });
+    });
+
+    document.getElementById("search").addEventListener("input", render);
+    document.getElementById("sortOrder").addEventListener("change", render);
+    document.getElementById("statusFilter").addEventListener("change", render);
+    loadData();
+  </script>
+</body>
+</html>

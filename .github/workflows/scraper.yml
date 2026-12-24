@@ -1,0 +1,30 @@
+name: SQA Job CRM v7 CI/CD
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install deps
+        run: pip install -r requirements.txt
+      - name: Run SQA Scraper v7
+        run: python scraper.py
+      - name: Push updated data/jobs.json
+        run: |
+          git config --global user.name "SQA Job CRM Bot"
+          git config --global user.email "bot@github.com"
+          git add data/jobs.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update SQA Jobs v7 (own tabs + feed)" && git push)

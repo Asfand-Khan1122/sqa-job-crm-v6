@@ -1,5 +1,27 @@
 [
   {
+    "id": "c178c7e73f76c72d3daffeece2403d53",
+    "source": "Arbeitnow",
+    "bucket": "On-site",
+    "work_mode": "On-site",
+    "portion": "Post Only / DM",
+    "sqa_track": "General SQA",
+    "role": "Software Tester (m/w/d)",
+    "company": "MY Humancapital GmbH",
+    "location": "Munich",
+    "hr_name": "Not Mentioned",
+    "hr_linkedin": "",
+    "email": "N/A",
+    "form_link": "",
+    "screenshot": "",
+    "post_date": "2026-12-25",
+    "post_link": "https://www.arbeitnow.com/jobs/companies/my-humancapital-gmbh/software-tester-munich-80317",
+    "apply_link": "https://www.arbeitnow.com/jobs/companies/my-humancapital-gmbh/software-tester-munich-80317",
+    "reference": "Arbeitnow Job Board API",
+    "status": "Pending",
+    "scraped_at": "2026-12-25 19:57"
+  },
+  {
     "id": "dda3131128fc4e1ec64edf91e483564f",
     "source": "Arbeitnow",
     "bucket": "On-site",

@@ -100,7 +100,9 @@
 
     <div class="tabs" id="bucketTabs">
       <button class="tab active" data-bucket="ALL">All Platforms</button>
-      <button class="tab" data-bucket="LinkedIn Feed">LinkedIn Feed</button>
+      <button class="tab" data-bucket="LinkedIn Feed (Lahore)">Feed (Lahore)</button>
+      <button class="tab" data-bucket="LinkedIn Feed (Remote - US)">Feed (Remote - US)</button>
+      <button class="tab" data-bucket="LinkedIn Feed (Remote - India)">Feed (Remote - India)</button>
       <button class="tab" data-bucket="LinkedIn Jobs">LinkedIn Jobs</button>
       <button class="tab" data-bucket="Rozee.pk">Rozee.pk</button>
       <button class="tab" data-bucket="Indeed">Indeed</button>
@@ -110,6 +112,7 @@
     <div class="tabs" id="portionTabs">
       <button class="tab active" data-portion="ALL">All Action Types</button>
       <button class="tab" data-portion="Email Leads">1. Email Leads</button>
+      <button id="dedupEmailBtn" type="button" style="padding:7px 12px;border-radius:8px;border:1px solid #0284c7;background:#fff;color:#0284c7;font-weight:600;cursor:pointer;">Deduplicate Emails: OFF</button>
       <button class="tab" data-portion="Form / Portal Apply">2. Form / Portal Apply</button>
       <button class="tab" data-portion="Post Only / DM">3. Post Only / DM</button>
     </div>
@@ -293,5 +296,478 @@
     document.getElementById("statusFilter").addEventListener("change", render);
     loadData();
   </script>
+
+<div id="calBox" style="margin:12px 0;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc;">
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+    <strong>Scraper Calendar:</strong>
+    <input type="date" id="calDate" />
+    <button type="button" id="calShowAll">Show All Runs</button>
+    <span id="calSummary" style="font-size:13px;color:#334155;"></span>
+  </div>
+  <div id="calRuns" style="margin-top:8px;font-size:13px;"></div>
+</div>
+<script>
+(async function(){
+  try {
+    const res = await fetch("data/run_history.json?t=" + Date.now());
+    if (!res.ok) return;
+    const runs = await res.json();
+    const box = document.getElementById("calRuns");
+    const sum = document.getElementById("calSummary");
+    const inp = document.getElementById("calDate");
+    if (runs.length && !inp.value) inp.value = runs[0].date;
+    function render(filterDate){
+      const list = filterDate ? runs.filter(r => r.date === filterDate) : runs.slice(0, 15);
+      sum.textContent = list.length ? `Runs: ${list.length}` : "No run recorded on this date.";
+      box.innerHTML = list.map(r =>
+        `<div style="padding:4px 0;border-bottom:1px dashed #e2e8f0;">
+          <b>${r.ran_at}</b> ? New: <b>${r.added_total}</b> (Lahore: ${r.added_lahore}, US: ${r.added_remote_us}, India: ${r.added_remote_india}) | Total: ${r.total_jobs}
+        </div>`
+      ).join("");
+    }
+    inp.addEventListener("change", () => render(inp.value));
+    document.getElementById("calShowAll").addEventListener("click", () => { inp.value = ""; render(""); });
+    render(inp.value);
+  } catch (e) {}
+})();
+</script>
+
+
+<div style="position:fixed;top:14px;right:18px;z-index:9999;display:flex;align-items:center;gap:8px;">
+  <button id="bellBtn" type="button" title="New Leads & Run Alerts" style="position:relative;padding:8px 12px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.08);">
+    ?? <span id="bellBadge" style="background:#dc2626;color:#fff;font-size:11px;padding:1px 6px;border-radius:999px;margin-left:2px;">0</span>
+  </button>
+</div>
+<div id="bellDrawer" style="display:none;position:fixed;top:58px;right:18px;width:360px;max-height:420px;overflow:auto;z-index:9999;background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);font-size:13px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:6px;margin-bottom:8px;">
+    <strong>Scraper Alerts & New Leads</strong>
+    <button id="bellClose" type="button" style="border:none;background:transparent;cursor:pointer;font-size:16px;">?</button>
+  </div>
+  <div id="bellList">Loading...</div>
+</div>
+
+
+
+
+
+<style>
+  .crm-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .crm-stat-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .crm-stat-card .crm-n {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0284c7;
+    line-height: 1.1;
+  }
+  .crm-stat-card .crm-t {
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    margin-top: 4px;
+  }
+  .crm-stat-card .crm-sub {
+    font-size: 11px;
+    color: #475569;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .crm-pill-app { color: #15803d; font-weight: 600; }
+  .crm-pill-pen { color: #b45309; font-weight: 600; }
+  .crm-pill-new { color: #7c3aed; font-weight: 700; }
+</style>
+<script>
+(async function(){
+  // Hide old flat card row if present (the one with cFeed showing 0)
+  const oldFeedEl = document.getElementById("cFeed");
+  if (oldFeedEl) {
+    const oldRow = oldFeedEl.closest(".cards, .stats, .grid");
+    if (oldRow) oldRow.style.display = "none";
+  }
+
+  // Create upgraded breakdown container
+  const grid = document.createElement("div");
+  grid.id = "crmStatsGrid";
+  grid.className = "crm-stats-grid";
+  const tableEl = document.querySelector("table");
+  if (tableEl && tableEl.parentElement) {
+    tableEl.parentElement.insertBefore(grid, tableEl);
+  } else {
+    document.body.prepend(grid);
+  }
+
+  let jobs = [];
+  try {
+    const res = await fetch("data/jobs.json?t=" + Date.now());
+    if (res.ok) jobs = await res.json();
+  } catch (e) {}
+
+  function getSavedStatus(j) {
+    // Respect localStorage status overrides if the dashboard stores them there
+    try {
+      const ls = JSON.parse(localStorage.getItem("sqa_job_statuses") || localStorage.getItem("jobStatuses") || "{}");
+      if (ls[j.id]) return ls[j.id];
+    } catch (e) {}
+    return j.status || "Pending";
+  }
+
+  function calcStats(list) {
+    let applied = 0, notApplied = 0, isNew = 0;
+    list.forEach(j => {
+      const st = String(getSavedStatus(j)).toLowerCase();
+      if (st === "applied") applied++;
+      else notApplied++;
+      if (st === "new") isNew++;
+    });
+    return { total: list.length, applied, notApplied, isNew };
+  }
+
+  function renderCards() {
+    const categories = [
+      { label: "Total Clean SQA", fn: () => true },
+      { label: "Feed (Lahore On-site)", fn: j => j.bucket === "LinkedIn Feed (Lahore)" },
+      { label: "Feed (Remote - US)", fn: j => j.bucket === "LinkedIn Feed (Remote - US)" },
+      { label: "Feed (Remote - India)", fn: j => j.bucket === "LinkedIn Feed (Remote - India)" },
+      { label: "LinkedIn Jobs", fn: j => j.bucket === "LinkedIn Jobs" || j.source === "LinkedIn Jobs" },
+      { label: "Rozee.pk", fn: j => j.bucket === "Rozee.pk" || j.source === "Rozee.pk" },
+      { label: "Indeed", fn: j => j.bucket === "Indeed" || j.source === "Indeed" },
+      { label: "Worldwide Remote", fn: j => j.bucket === "Worldwide Remote" },
+    ];
+
+    grid.innerHTML = categories.map(cat => {
+      const st = calcStats(jobs.filter(cat.fn));
+      return `
+        <div class="crm-stat-card">
+          <div class="crm-n">${st.total}</div>
+          <div class="crm-t">${cat.label}</div>
+          <div class="crm-sub">
+            <span class="crm-pill-app">Applied: ${st.applied}</span>
+            <span class="crm-pill-pen">Not Applied: ${st.notApplied}</span>
+            <span class="crm-pill-new">New: ${st.isNew}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  renderCards();
+
+  // Re-calculate whenever user changes any status dropdown in the table
+  document.addEventListener("change", (e) => {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(renderCards, 80);
+    }
+  });
+})();
+</script>
+
+
+<script>
+(function(){
+  const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
+  let dedupOn = false;
+  let hiddenEmailCount = 0;
+
+  function getRowEmail(tr) {
+    const tds = tr.querySelectorAll("td");
+    if (tds.length < 5) return "";
+    const txt = (tds[4]?.innerText || tr.innerText || "").trim().toLowerCase();
+    const m = txt.match(EMAIL_RE);
+    return m ? m[0] : "";
+  }
+
+  function applyEmailDedup() {
+    const btn = document.getElementById("dedupEmailBtn");
+    const tbody = document.querySelector("table tbody");
+    hiddenEmailCount = 0;
+
+    if (tbody) {
+      const rows = Array.from(tbody.querySelectorAll("tr"));
+      const seen = new Set();
+
+      rows.forEach(tr => {
+        const tds = tr.querySelectorAll("td");
+        if (tds.length < 5) {
+          tr.style.display = "";
+          return;
+        }
+        const emailKey = getRowEmail(tr);
+        if (!dedupOn || !emailKey) {
+          tr.style.display = "";
+          return;
+        }
+        if (seen.has(emailKey)) {
+          tr.style.display = "none";
+          hiddenEmailCount++;
+        } else {
+          seen.add(emailKey);
+          tr.style.display = "";
+        }
+      });
+    }
+
+    window.__emailDedupActive = dedupOn;
+    window.__emailDedupHidden = hiddenEmailCount;
+
+    if (btn) {
+      if (dedupOn) {
+        btn.textContent = `Deduplicate Emails: ON (Hidden: ${hiddenEmailCount})`;
+        btn.style.background = "#0284c7";
+        btn.style.color = "#fff";
+      } else {
+        btn.textContent = "Deduplicate Emails: OFF";
+        btn.style.background = "#fff";
+        btn.style.color = "#0284c7";
+      }
+    }
+
+    window.dispatchEvent(new CustomEvent("sqa:dedup-change", {
+      detail: { active: dedupOn, hidden: hiddenEmailCount }
+    }));
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target && e.target.id === "dedupEmailBtn") {
+      dedupOn = !dedupOn;
+      applyEmailDedup();
+    }
+  });
+
+  const tbody = document.querySelector("table tbody");
+  if (tbody) {
+    new MutationObserver(() => {
+      if (dedupOn) setTimeout(applyEmailDedup, 40);
+    }).observe(tbody, { childList: true });
+  }
+
+  // Patch crmStatsGrid renderer if present so cards subtract duplicate emails when ON
+  const grid = document.getElementById("crmStatsGrid");
+  if (grid) {
+    fetch("data/jobs.json?t=" + Date.now())
+      .then(r => r.ok ? r.json() : [])
+      .then(allJobs => {
+        function getSavedStatus(j) {
+          try {
+            const ls = JSON.parse(localStorage.getItem("sqa_job_statuses") || localStorage.getItem("jobStatuses") || "{}");
+            if (ls[j.id]) return ls[j.id];
+          } catch (e) {}
+          return j.status || "Pending";
+        }
+
+        function dedupList(list) {
+          if (!dedupOn) return list;
+          const seen = new Set();
+          const out = [];
+          for (const j of list) {
+            const em = String(j.email || "").trim().toLowerCase();
+            const m = em.match(EMAIL_RE);
+            if (!m || em === "n/a") {
+              out.push(j);
+              continue;
+            }
+            const key = m[0];
+            if (!seen.has(key)) {
+              seen.add(key);
+              out.push(j);
+            }
+          }
+          return out;
+        }
+
+        function calcStats(list) {
+          const filtered = dedupList(list);
+          let applied = 0, notApplied = 0, isNew = 0;
+          filtered.forEach(j => {
+            const st = String(getSavedStatus(j)).toLowerCase();
+            if (st === "applied") applied++;
+            else notApplied++;
+            if (st === "new") isNew++;
+          });
+          return { total: filtered.length, applied, notApplied, isNew };
+        }
+
+        const categories = [
+          { label: "Total Clean SQA", fn: () => true },
+          { label: "Feed (Lahore On-site)", fn: j => j.bucket === "LinkedIn Feed (Lahore)" },
+          { label: "Feed (Remote - US)", fn: j => j.bucket === "LinkedIn Feed (Remote - US)" },
+          { label: "Feed (Remote - India)", fn: j => j.bucket === "LinkedIn Feed (Remote - India)" },
+          { label: "LinkedIn Jobs", fn: j => j.bucket === "LinkedIn Jobs" || j.source === "LinkedIn Jobs" },
+          { label: "Rozee.pk", fn: j => j.bucket === "Rozee.pk" || j.source === "Rozee.pk" },
+          { label: "Indeed", fn: j => j.bucket === "Indeed" || j.source === "Indeed" },
+          { label: "Worldwide Remote", fn: j => j.bucket === "Worldwide Remote" },
+        ];
+
+        function paintCards() {
+          grid.innerHTML = categories.map(cat => {
+            const st = calcStats(allJobs.filter(cat.fn));
+            return `
+              <div class="crm-stat-card">
+                <div class="crm-n">${st.total}</div>
+                <div class="crm-t">${cat.label}${dedupOn ? " ? Deduped" : ""}</div>
+                <div class="crm-sub">
+                  <span class="crm-pill-app">Applied: ${st.applied}</span>
+                  <span class="crm-pill-pen">Not Applied: ${st.notApplied}</span>
+                  <span class="crm-pill-new">New: ${st.isNew}</span>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+
+        paintCards();
+        window.addEventListener("sqa:dedup-change", paintCards);
+        document.addEventListener("change", (e) => {
+          if (e.target && e.target.tagName === "SELECT") setTimeout(paintCards, 80);
+        });
+      })
+      .catch(() => {});
+  }
+})();
+</script>
+
+
+<script>
+(function(){
+  const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
+
+  function collectAllStatusOverrides() {
+    const map = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i) || "";
+        if (!/status|applied|crm|job/i.test(k)) continue;
+        const raw = localStorage.getItem(k);
+        if (!raw || raw.length > 200000) continue;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          Object.entries(parsed).forEach(([id, val]) => {
+            if (typeof val === "string") map[id] = val;
+            else if (val && typeof val.status === "string") map[id] = val.status;
+          });
+        }
+      }
+    } catch (e) {}
+    return map;
+  }
+
+  function collectDomAppliedEmailsAndRoles() {
+    const appliedEmails = new Set();
+    const appliedTexts = new Set();
+    let domAppliedCount = 0;
+
+    document.querySelectorAll("table tbody tr").forEach(tr => {
+      const sel = tr.querySelector("select");
+      const val = (sel ? sel.value : "").trim().toLowerCase();
+      if (val === "applied") {
+        domAppliedCount++;
+        const txt = (tr.innerText || "").toLowerCase();
+        const m = txt.match(EMAIL_RE);
+        if (m) appliedEmails.add(m[0]);
+        const tds = tr.querySelectorAll("td");
+        const roleKey = (tds[2]?.innerText || "").trim().toLowerCase().slice(0, 60);
+        if (roleKey) appliedTexts.add(roleKey);
+      }
+    });
+    return { appliedEmails, appliedTexts, domAppliedCount };
+  }
+
+  function getStatusForJob(j, overrides, domInfo) {
+    if (j.id && overrides[j.id]) return overrides[j.id];
+    const em = String(j.email || "").trim().toLowerCase();
+    const m = em.match(EMAIL_RE);
+    if (m && domInfo.appliedEmails.has(m[0])) return "Applied";
+    const roleKey = String(j.role || "").trim().toLowerCase().slice(0, 60);
+    if (roleKey && domInfo.appliedTexts.has(roleKey)) return "Applied";
+    return j.status || "Pending";
+  }
+
+  async function refreshCardsWithLiveStatus() {
+    const grid = document.getElementById("crmStatsGrid");
+    if (!grid) return;
+
+    let allJobs = [];
+    try {
+      const res = await fetch("data/jobs.json?t=" + Date.now());
+      if (res.ok) allJobs = await res.json();
+    } catch (e) { return; }
+
+    const dedupOn = Boolean(window.__emailDedupActive);
+    const overrides = collectAllStatusOverrides();
+    const domInfo = collectDomAppliedEmailsAndRoles();
+
+    function dedupList(list) {
+      if (!dedupOn) return list;
+      const seen = new Set();
+      const out = [];
+      for (const j of list) {
+        const em = String(j.email || "").trim().toLowerCase();
+        const m = em.match(EMAIL_RE);
+        if (!m || em === "n/a") { out.push(j); continue; }
+        if (!seen.has(m[0])) { seen.add(m[0]); out.push(j); }
+      }
+      return out;
+    }
+
+    function calcStats(list) {
+      const filtered = dedupList(list);
+      let applied = 0, notApplied = 0, isNew = 0;
+      filtered.forEach(j => {
+        const st = String(getStatusForJob(j, overrides, domInfo)).toLowerCase();
+        if (st === "applied") applied++;
+        else notApplied++;
+        if (st === "new") isNew++;
+      });
+      return { total: filtered.length, applied, notApplied, isNew };
+    }
+
+    const categories = [
+      { label: "Total Clean SQA", fn: () => true },
+      { label: "Feed (Lahore On-site)", fn: j => j.bucket === "LinkedIn Feed (Lahore)" },
+      { label: "Feed (Remote - US)", fn: j => j.bucket === "LinkedIn Feed (Remote - US)" },
+      { label: "Feed (Remote - India)", fn: j => j.bucket === "LinkedIn Feed (Remote - India)" },
+      { label: "LinkedIn Jobs", fn: j => j.bucket === "LinkedIn Jobs" || j.source === "LinkedIn Jobs" },
+      { label: "Rozee.pk", fn: j => j.bucket === "Rozee.pk" || j.source === "Rozee.pk" },
+      { label: "Indeed", fn: j => j.bucket === "Indeed" || j.source === "Indeed" },
+      { label: "Worldwide Remote", fn: j => j.bucket === "Worldwide Remote" },
+    ];
+
+    grid.innerHTML = categories.map(cat => {
+      const st = calcStats(allJobs.filter(cat.fn));
+      return `
+        <div class="crm-stat-card">
+          <div class="crm-n">${st.total}</div>
+          <div class="crm-t">${cat.label}${dedupOn ? " ? Deduped" : ""}</div>
+          <div class="crm-sub">
+            <span class="crm-pill-app">Applied: ${st.applied}</span>
+            <span class="crm-pill-pen">Not Applied: ${st.notApplied}</span>
+            <span class="crm-pill-new">New: ${st.isNew}</span>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  setTimeout(refreshCardsWithLiveStatus, 400);
+  window.addEventListener("sqa:dedup-change", () => setTimeout(refreshCardsWithLiveStatus, 60));
+  document.addEventListener("change", (e) => {
+    if (e.target && e.target.tagName === "SELECT") setTimeout(refreshCardsWithLiveStatus, 80);
+  });
+})();
+</script>
+
 </body>
 </html>

@@ -1,5 +1,27 @@
 [
   {
+    "id": "dd40ee71bd90ef4ab3bf2e7e2a8998b0",
+    "source": "Arbeitnow",
+    "bucket": "On-site",
+    "work_mode": "On-site",
+    "portion": "Post Only / DM",
+    "sqa_track": "JMeter/Load",
+    "role": "Composite Design & Test Engineer (Isle of Wight, UK)",
+    "company": "Gulfwindtechnology",
+    "location": "Cowes, Isle of Wight",
+    "hr_name": "Not Mentioned",
+    "hr_linkedin": "",
+    "email": "N/A",
+    "form_link": "",
+    "screenshot": "",
+    "post_date": "2026-12-27",
+    "post_link": "https://www.arbeitnow.co.uk/jobs/companies/gulfwindtechnology/composite-design-test-engineer-isle-of-wight-uk-cowes-isle-of-wight-27228",
+    "apply_link": "https://www.arbeitnow.co.uk/jobs/companies/gulfwindtechnology/composite-design-test-engineer-isle-of-wight-uk-cowes-isle-of-wight-27228",
+    "reference": "Arbeitnow Job Board API",
+    "status": "Pending",
+    "scraped_at": "2026-12-27 18:38"
+  },
+  {
     "id": "a0cc2be142d4e4723b6c9876d2bba465",
     "source": "Arbeitnow",
     "bucket": "Worldwide Remote",

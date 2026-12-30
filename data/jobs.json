@@ -1,5 +1,27 @@
 [
   {
+    "id": "33c9c72889e4dbd83b33168bc9b1cfce",
+    "source": "Arbeitnow",
+    "bucket": "On-site",
+    "work_mode": "On-site",
+    "portion": "Post Only / DM",
+    "sqa_track": "Automation, API Testing",
+    "role": "Electronics Test Engineer (m/f/d)",
+    "company": "Agilerobotsse",
+    "location": "Munich, Bavaria",
+    "hr_name": "Not Mentioned",
+    "hr_linkedin": "",
+    "email": "N/A",
+    "form_link": "",
+    "screenshot": "",
+    "post_date": "2026-12-29",
+    "post_link": "https://www.arbeitnow.com/jobs/companies/agilerobotsse/electronics-test-engineer-munich-bavaria-253787",
+    "apply_link": "https://www.arbeitnow.com/jobs/companies/agilerobotsse/electronics-test-engineer-munich-bavaria-253787",
+    "reference": "Arbeitnow Job Board API",
+    "status": "Pending",
+    "scraped_at": "2026-12-30 00:04"
+  },
+  {
     "id": "f6044e15e3e0ba6ba52a171e3724d54f",
     "source": "Arbeitnow",
     "bucket": "On-site",

@@ -88,6 +88,28 @@
     "scraped_at": "2026-12-30 06:55"
   },
   {
+    "id": "d9d2d50a428392f1db23312c4d2deaee",
+    "source": "LinkedIn Jobs",
+    "bucket": "LinkedIn Jobs",
+    "work_mode": "Remote",
+    "portion": "Post Only / DM",
+    "sqa_track": "Automation",
+    "role": "Software Quality Assurance Automation Engineer",
+    "company": "Cognizant",
+    "location": "Phoenix, AZ",
+    "hr_name": "Not Mentioned",
+    "hr_linkedin": "",
+    "email": "N/A",
+    "form_link": "",
+    "screenshot": "",
+    "post_date": "2026-12-29",
+    "post_link": "https://www.linkedin.com/jobs/view/software-quality-assurance-automation-engineer-at-cognizant-4506262397",
+    "apply_link": "https://www.linkedin.com/jobs/view/software-quality-assurance-automation-engineer-at-cognizant-4506262397",
+    "reference": "LinkedIn Remote (Automation QA, Worldwide)",
+    "status": "Pending",
+    "scraped_at": "2026-12-31 16:35"
+  },
+  {
     "id": "33c9c72889e4dbd83b33168bc9b1cfce",
     "source": "Arbeitnow",
     "bucket": "On-site",

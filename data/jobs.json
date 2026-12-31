@@ -1,5 +1,27 @@
 [
   {
+    "id": "60b75c7a5d95adc168b011af72ae6939",
+    "source": "Arbeitnow",
+    "bucket": "On-site",
+    "work_mode": "On-site",
+    "portion": "Post Only / DM",
+    "sqa_track": "General SQA",
+    "role": "Senior Agile Test Engineer",
+    "company": "SwissPeak Partners GmbH",
+    "location": "Bern, Berne, Switzerland",
+    "hr_name": "Not Mentioned",
+    "hr_linkedin": "",
+    "email": "N/A",
+    "form_link": "",
+    "screenshot": "",
+    "post_date": "2026-12-30",
+    "post_link": "https://www.arbeitnow.ch/jobs/companies/swisspeak-partners-gmbh/senior-agile-test-engineer-bern-122764",
+    "apply_link": "https://www.arbeitnow.ch/jobs/companies/swisspeak-partners-gmbh/senior-agile-test-engineer-bern-122764",
+    "reference": "Arbeitnow Job Board API",
+    "status": "Pending",
+    "scraped_at": "2026-12-31 01:28"
+  },
+  {
     "id": "0daf89feb778f7681905c3b561e66d72",
     "source": "Arbeitnow",
     "bucket": "On-site",

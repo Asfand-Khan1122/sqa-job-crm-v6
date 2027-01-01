@@ -1,5 +1,27 @@
 [
   {
+    "id": "f6f947a8c73924b5428c9c9caf7e342b",
+    "source": "Arbeitnow",
+    "bucket": "Worldwide Remote",
+    "work_mode": "Remote",
+    "portion": "Post Only / DM",
+    "sqa_track": "Automation, API Testing, JMeter/Load",
+    "role": "Senior QA Manager Automation & AI - Fully Remote",
+    "company": "SOFTGAMES",
+    "location": "Remote job",
+    "hr_name": "Not Mentioned",
+    "hr_linkedin": "",
+    "email": "N/A",
+    "form_link": "",
+    "screenshot": "",
+    "post_date": "2027-01-01",
+    "post_link": "https://www.arbeitnow.com/jobs/companies/softgames/senior-qa-manager-automation-ai-fully-remote-berlin-42625",
+    "apply_link": "https://www.arbeitnow.com/jobs/companies/softgames/senior-qa-manager-automation-ai-fully-remote-berlin-42625",
+    "reference": "Arbeitnow Job Board API",
+    "status": "Pending",
+    "scraped_at": "2027-01-01 18:38"
+  },
+  {
     "id": "994b7a532030924f3d7101309a7e12a4",
     "source": "Arbeitnow",
     "bucket": "On-site",
